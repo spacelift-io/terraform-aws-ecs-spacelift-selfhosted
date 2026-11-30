@@ -324,7 +324,6 @@ module "spacelift_services" {
     certificate_arn   = "<Flows certificate ARN>"
     organization_name = "My Corp"
     admin_email       = "admin@mycorp.io"
-    admin_password    = "<Flows admin password, at least 32 characters>"
     database_url      = module.spacelift_infra.flows_database_url
     bucket_name       = module.spacelift_infra.flows_bucket_name
     kms_key_arn       = module.spacelift_infra.flows_kms_key_arn
@@ -348,6 +347,7 @@ A few things to know:
 - The Flows image comes from `oci.spacelift.io` and is pulled with the same registry credentials as the backend image. If you mirror the images, set `flows.image`, for example to the `ecr_flows_backend_repository_url` output of the infra module.
 - Anything else Flows can be configured with, such as email settings, goes through `flows.additional_env_vars` and `flows.sensitive_env_vars`.
 - If you bring your own `execution_role_arn`, it needs access to the two Flows secrets the module creates in Secrets Manager.
+- People get into Flows through Spacelift, and root space admins in Spacelift are admins in Flows too. If you want a break-glass login for when Spacelift Deploy is unavailable, set `flows.admin_password` (at least 32 characters) and log in on the Flows login page with `flows.admin_email` and that password.
 - The Flows agents are not deployed by this module. To configure them, use the `flows_agent_pool_id` and `flows_agent_pool_token` outputs.
 
 See a full example in the [examples/with-flows](examples/with-flows) directory.

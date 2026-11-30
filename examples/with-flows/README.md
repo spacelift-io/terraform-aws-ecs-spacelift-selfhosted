@@ -16,7 +16,9 @@ Flows runs in the same ECS cluster as Spacelift and uses the same database clust
 
 ## Usage
 
-See [main.tf](main.tf). It only shows the Flows-specific part, so it doesn't apply on its own: add the `flows` block to your existing configuration of the module. In `flows`, `domain`, `certificate_arn`, `organization_name`, `admin_email`, `admin_password`, `database_url`, `bucket_name`, `kms_key_arn` and `lb_subnets` are required, the rest is optional.
+See [main.tf](main.tf). It only shows the Flows-specific part, so it doesn't apply on its own: add the `flows` block to your existing configuration of the module. In `flows`, `domain`, `certificate_arn`, `organization_name`, `admin_email`, `database_url`, `bucket_name`, `kms_key_arn` and `lb_subnets` are required, the rest is optional.
+
+There is no `admin_password` in the example: people get into Flows through Spacelift, and root space admins there are admins in Flows too. Set `admin_password` (at least 32 characters) if you want a break-glass login for when Spacelift Deploy is unavailable.
 
 ## Next Steps
 

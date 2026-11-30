@@ -672,12 +672,12 @@ variable "flows" {
     certificate_arn   = string
     organization_name = string
     admin_email       = string
-    admin_password    = string
     database_url      = string
     bucket_name       = string
     kms_key_arn       = string
     lb_subnets        = list(string)
 
+    admin_password    = optional(string)
     lb_internal       = optional(bool, false)
     security_group_id = optional(string)
     image             = optional(string, "oci.spacelift.io/flows/backend")
@@ -718,8 +718,10 @@ variable "flows" {
     - `organization_name`: the name of the organization Flows creates on its first start. It's a display name
       (e.g., "My Corp"), and shows up in places like invitation emails.
     - `admin_email`: the email of the admin user Flows creates on its first start.
-    - `admin_password`: the password that admin user logs in with, at least 32 characters long. It'll be stored
-      in Secrets Manager using write-only attribute to prevent storage in state file.
+    - `admin_password`: the password that admin user logs in with, at least 32 characters long. Optional: people
+      get into Flows through Spacelift, where root space admins are Flows admins too. Set it if you want a
+      break-glass login for when Spacelift Deploy is unavailable. It'll be stored in Secrets Manager using
+      write-only attribute to prevent storage in state file.
     - `database_url`: the connection string of the Flows database, for example the `flows_database_url` output
       of the terraform-aws-spacelift-selfhosted module. Stored the same way as `admin_password`.
     - `bucket_name`: the bucket Flows stores its data in.
@@ -753,7 +755,7 @@ variable "flows" {
   }
 
   validation {
-    condition     = var.flows == null ? true : length(var.flows.admin_password) >= 32
+    condition     = var.flows == null ? true : (var.flows.admin_password == null ? true : length(var.flows.admin_password) >= 32)
     error_message = "flows.admin_password has to be at least 32 characters long."
   }
 
