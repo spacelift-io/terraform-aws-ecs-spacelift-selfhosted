@@ -215,6 +215,7 @@ module "ecs" {
     domain            = var.flows.domain
     organization_name = var.flows.organization_name
     admin_email       = var.flows.admin_email
+    admin_login       = nonsensitive(var.flows.admin_password != null)
     bucket_name       = var.flows.bucket_name
     kms_key_arn       = var.flows.kms_key_arn
     security_group_id = local.flows_security_group_id

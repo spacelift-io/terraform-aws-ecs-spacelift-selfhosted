@@ -592,6 +592,7 @@ variable "flows" {
     domain            = string
     organization_name = string
     admin_email       = string
+    admin_login       = bool
     bucket_name       = string
     kms_key_arn       = string
     security_group_id = string

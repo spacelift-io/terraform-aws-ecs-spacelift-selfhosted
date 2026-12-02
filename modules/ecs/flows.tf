@@ -61,15 +61,18 @@ locals {
     { for e in var.flows.additional_env_vars : e.name => e },
   ))
 
+  # Without an admin password Flows gets no SELF_HOSTED_ADMIN_PASSWORD at all, which turns the password login off.
   flows_secrets = !local.flows_enabled ? [] : concat([
     {
       name      = "DATABASE_URL"
       valueFrom = "${aws_secretsmanager_secret.flows[0].arn}:DATABASE_URL::"
     },
+    ], !var.flows.admin_login ? [] : [
     {
       name      = "SELF_HOSTED_ADMIN_PASSWORD"
       valueFrom = "${aws_secretsmanager_secret.flows[0].arn}:ADMIN_PASSWORD::"
     },
+    ], [
     {
       name      = "DEFAULT_AGENT_POOL_TOKEN"
       valueFrom = aws_secretsmanager_secret.flows_agent_pool_token[0].arn
@@ -82,7 +85,7 @@ locals {
 
   flows_payload = jsonencode({
     DATABASE_URL   = try(var.flows_secrets.database_url, "")
-    ADMIN_PASSWORD = try(var.flows_secrets.admin_password, "")
+    ADMIN_PASSWORD = try(coalesce(var.flows_secrets.admin_password, ""), "")
   })
   flows_version_num = parseint(substr(sha256(local.flows_payload), 0, 8), 16)
 
@@ -219,4 +222,7 @@ resource "aws_ecs_service" "flows" {
       container_port   = var.flows.port
     }
   }
+
+  # The tasks read the secret when they start, so its value has to be written before they roll.
+  depends_on = [aws_secretsmanager_secret_version.flows]
 }
