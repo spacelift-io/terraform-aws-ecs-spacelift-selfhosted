@@ -222,4 +222,7 @@ resource "aws_ecs_service" "flows" {
       container_port   = var.flows.port
     }
   }
+
+  # The tasks read the secret when they start, so its value has to be written before they roll.
+  depends_on = [aws_secretsmanager_secret_version.flows]
 }
