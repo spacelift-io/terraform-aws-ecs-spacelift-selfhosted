@@ -184,6 +184,12 @@ variable "server_memory" {
   description = "The memory to allocate to the server service."
 }
 
+variable "cpu_architecture" {
+  type        = string
+  description = "The CPU architecture of the Fargate tasks, or null for the Fargate default."
+  default     = null
+}
+
 variable "execution_role_arn" {
   type        = string
   description = "The ARN of the ECS execution role."
