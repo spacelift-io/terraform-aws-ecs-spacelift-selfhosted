@@ -280,7 +280,6 @@ resource "aws_ecs_task_definition" "server" {
   task_role_arn            = var.server_role_arn != null ? var.server_role_arn : aws_iam_role.server[0].arn
   container_definitions    = coalesce(var.server_container_definition, module.container_definitions.server_container_definition)
 
-  # Absent unless set, so existing task definitions aren't replaced.
   dynamic "runtime_platform" {
     for_each = var.cpu_architecture != null ? [var.cpu_architecture] : []
 
@@ -303,7 +302,6 @@ resource "aws_ecs_task_definition" "drain" {
   task_role_arn            = var.drain_role_arn != null ? var.drain_role_arn : aws_iam_role.drain[0].arn
   container_definitions    = coalesce(var.drain_container_definitions, module.container_definitions.drain_container_definition)
 
-  # Absent unless set, so existing task definitions aren't replaced.
   dynamic "runtime_platform" {
     for_each = var.cpu_architecture != null ? [var.cpu_architecture] : []
 
@@ -328,7 +326,6 @@ resource "aws_ecs_task_definition" "vcs_gateway" {
   task_role_arn            = aws_iam_role.vcs_gateway[0].arn
   container_definitions    = coalesce(var.vcs_gateway_container_definition, module.container_definitions.vcs_gateway_container_definition)
 
-  # Absent unless set, so existing task definitions aren't replaced.
   dynamic "runtime_platform" {
     for_each = var.cpu_architecture != null ? [var.cpu_architecture] : []
 

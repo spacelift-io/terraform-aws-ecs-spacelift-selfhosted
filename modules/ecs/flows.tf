@@ -185,7 +185,6 @@ resource "aws_ecs_task_definition" "flows" {
   task_role_arn            = aws_iam_role.flows[0].arn
   container_definitions    = module.container_definitions.flows_container_definitions[each.key]
 
-  # Absent unless set, so existing task definitions aren't replaced.
   dynamic "runtime_platform" {
     for_each = var.cpu_architecture != null ? [var.cpu_architecture] : []
 
