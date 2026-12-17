@@ -29,8 +29,6 @@ locals {
     iot_url             = data.aws_sqs_queue.iot[0].url
   } : null
 
-  # Given URLs and ARNs skip the lookup by name, which fails at plan time when the
-  # queues are created in the same apply.
   sqs_queues = var.sqs_queue_urls != null ? {
     deadletter      = var.sqs_queue_arns.deadletter
     deadletter_fifo = var.sqs_queue_arns.deadletter_fifo

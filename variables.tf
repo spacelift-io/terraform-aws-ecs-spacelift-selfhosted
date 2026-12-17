@@ -575,7 +575,7 @@ variable "sqs_queue_urls" {
     webhooks        = string
     iot             = string
   })
-  description = "A map of SQS queue URLs, in case the user chooses to use SQS for message queues. Set together with sqs_queue_arns, instead of sqs_queues. Needs no lookup, so the queues can be created in the same apply."
+  description = "A map of SQS queue URLs, in case the user chooses to use SQS for message queues. Set together with sqs_queue_arns, instead of sqs_queues."
   default     = null
 
   validation {
