@@ -560,7 +560,47 @@ variable "sqs_queues" {
     webhooks        = string
     iot             = string
   })
-  description = "A map of SQS queue names, in case the user chooses to use SQS for message queues."
+  description = "A map of SQS queue names, in case the user chooses to use SQS for message queues. The queues are looked up by name, so they must exist at plan time. For queues created in the same apply, use sqs_queue_urls and sqs_queue_arns instead."
+  default     = null
+}
+
+variable "sqs_queue_urls" {
+  type = object({
+    deadletter      = string
+    deadletter_fifo = string
+    async_jobs      = string
+    events_inbox    = string
+    async_jobs_fifo = string
+    cronjobs        = string
+    webhooks        = string
+    iot             = string
+  })
+  description = "A map of SQS queue URLs, in case the user chooses to use SQS for message queues. Set together with sqs_queue_arns, instead of sqs_queues. Needs no lookup, so the queues can be created in the same apply."
+  default     = null
+
+  validation {
+    condition     = (var.sqs_queue_urls == null) == (var.sqs_queue_arns == null)
+    error_message = "Set sqs_queue_urls and sqs_queue_arns together."
+  }
+
+  validation {
+    condition     = var.sqs_queue_urls == null || var.sqs_queues == null
+    error_message = "Set either sqs_queues or sqs_queue_urls and sqs_queue_arns, not both."
+  }
+}
+
+variable "sqs_queue_arns" {
+  type = object({
+    deadletter      = string
+    deadletter_fifo = string
+    async_jobs      = string
+    events_inbox    = string
+    async_jobs_fifo = string
+    cronjobs        = string
+    webhooks        = string
+    iot             = string
+  })
+  description = "A map of SQS queue ARNs, in case the user chooses to use SQS for message queues. Set together with sqs_queue_urls, instead of sqs_queues."
   default     = null
 }
 

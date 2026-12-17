@@ -369,7 +369,7 @@ This module supports two types of MQTT brokers:
    - Uses AWS IoT Core as the MQTT broker
    - No separate load balancer is created
    - Set in your configuration with: `mqtt_broker_type = "iotcore"`
-   - **Important**: when the `mqtt_broker_type` is set to `iotcore`, the message queue type must be SQS, hence the `sqs_queues` variable is a must. This is because the AWS IoT Core broker publishes message to SQS queues.
+   - **Important**: when the `mqtt_broker_type` is set to `iotcore`, the message queue type must be SQS, hence the SQS queues must be configured (see below). This is because the AWS IoT Core broker publishes message to SQS queues.
 
 ### Message Queue Types
 
@@ -381,10 +381,9 @@ The Spacelift server supports two types of message queues:
 
 2. **AWS SQS (MESSAGE_QUEUE_TYPE = "sqs")**
    - Uses AWS SQS for message queuing
-   - Requires the `sqs_queues` variable with queue names
-   - If you set the `mqtt_broker_type` to `iotcore`, the message queue type must be SQS, hence the `sqs_queues` variable is a must.
-   - Automatically fetches ARNs and URLs using data sources
-   - Configure in your module with:
+   - Requires either the `sqs_queues` variable with queue names, or the `sqs_queue_urls` and `sqs_queue_arns` variables
+   - If you set the `mqtt_broker_type` to `iotcore`, the message queue type must be SQS, hence the SQS queues must be configured.
+   - With `sqs_queues`, the module looks up the ARNs and URLs by name, so the queues must already exist at plan time. Configure in your module with:
    ```hcl
    sqs_queues = {
      deadletter      = "<your-deadletter-queue-name>"
@@ -396,6 +395,11 @@ The Spacelift server supports two types of message queues:
      webhooks        = "<your-webhooks-queue-name>"
      iot             = "<your-iot-queue-name>"
    }
+   ```
+   - When the queues are created in the same apply, for example by the [terraform-aws-spacelift-selfhosted](https://github.com/spacelift-io/terraform-aws-spacelift-selfhosted) module with `create_sqs = true`, pass their URLs and ARNs instead. No lookup is needed, so the plan doesn't fail on queues that don't exist yet:
+   ```hcl
+   sqs_queue_urls = module.spacelift_infra.sqs_queue_urls
+   sqs_queue_arns = module.spacelift_infra.sqs_queue_arns
    ```
 
 ### RDS passwordless authentication (IAM auth)
