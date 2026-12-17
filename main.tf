@@ -151,6 +151,7 @@ module "ecs" {
   kms_signing_key_arn    = var.kms_signing_key_arn
   kms_key_arn            = var.kms_key_arn
 
+  cpu_architecture   = var.cpu_architecture
   execution_role_arn = var.execution_role_arn
 
   drain_cpu                   = var.drain_cpu

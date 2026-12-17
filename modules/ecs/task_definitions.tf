@@ -279,6 +279,15 @@ resource "aws_ecs_task_definition" "server" {
   execution_role_arn       = var.execution_role_arn != null ? var.execution_role_arn : aws_iam_role.execution[0].arn
   task_role_arn            = var.server_role_arn != null ? var.server_role_arn : aws_iam_role.server[0].arn
   container_definitions    = coalesce(var.server_container_definition, module.container_definitions.server_container_definition)
+
+  dynamic "runtime_platform" {
+    for_each = var.cpu_architecture != null ? [var.cpu_architecture] : []
+
+    content {
+      operating_system_family = "LINUX"
+      cpu_architecture        = runtime_platform.value
+    }
+  }
 }
 
 resource "aws_ecs_task_definition" "drain" {
@@ -292,6 +301,15 @@ resource "aws_ecs_task_definition" "drain" {
   execution_role_arn       = var.execution_role_arn != null ? var.execution_role_arn : aws_iam_role.execution[0].arn
   task_role_arn            = var.drain_role_arn != null ? var.drain_role_arn : aws_iam_role.drain[0].arn
   container_definitions    = coalesce(var.drain_container_definitions, module.container_definitions.drain_container_definition)
+
+  dynamic "runtime_platform" {
+    for_each = var.cpu_architecture != null ? [var.cpu_architecture] : []
+
+    content {
+      operating_system_family = "LINUX"
+      cpu_architecture        = runtime_platform.value
+    }
+  }
 }
 
 resource "aws_ecs_task_definition" "vcs_gateway" {
@@ -307,4 +325,13 @@ resource "aws_ecs_task_definition" "vcs_gateway" {
   execution_role_arn       = var.execution_role_arn != null ? var.execution_role_arn : aws_iam_role.execution[0].arn
   task_role_arn            = aws_iam_role.vcs_gateway[0].arn
   container_definitions    = coalesce(var.vcs_gateway_container_definition, module.container_definitions.vcs_gateway_container_definition)
+
+  dynamic "runtime_platform" {
+    for_each = var.cpu_architecture != null ? [var.cpu_architecture] : []
+
+    content {
+      operating_system_family = "LINUX"
+      cpu_architecture        = runtime_platform.value
+    }
+  }
 }

@@ -184,6 +184,15 @@ resource "aws_ecs_task_definition" "flows" {
   execution_role_arn       = var.execution_role_arn != null ? var.execution_role_arn : aws_iam_role.execution[0].arn
   task_role_arn            = aws_iam_role.flows[0].arn
   container_definitions    = module.container_definitions.flows_container_definitions[each.key]
+
+  dynamic "runtime_platform" {
+    for_each = var.cpu_architecture != null ? [var.cpu_architecture] : []
+
+    content {
+      operating_system_family = "LINUX"
+      cpu_architecture        = runtime_platform.value
+    }
+  }
 }
 
 resource "aws_ecs_service" "flows" {

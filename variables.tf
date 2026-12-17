@@ -274,6 +274,17 @@ variable "kms_key_arn" {
   default     = null
 }
 
+variable "cpu_architecture" {
+  type        = string
+  description = "The CPU architecture of the Fargate tasks: X86_64 or ARM64. ARM64 (Graviton) costs less, and needs images built for linux/arm64. Null leaves it to Fargate, which runs X86_64."
+  default     = null
+
+  validation {
+    condition     = var.cpu_architecture == null || contains(["X86_64", "ARM64"], var.cpu_architecture)
+    error_message = "cpu_architecture must be X86_64 or ARM64."
+  }
+}
+
 variable "execution_role_arn" {
   type        = string
   description = "The ARN of the ECS execution role. If empty, a new role will be created."
