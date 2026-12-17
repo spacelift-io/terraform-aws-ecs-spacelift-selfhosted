@@ -9,7 +9,7 @@ locals {
   mqtt_broker_type     = var.mqtt_broker_type
   mqtt_broker_endpoint = var.mqtt_broker_type == "iotcore" ? coalesce(var.iot_endpoint, data.aws_iot_endpoint.iot[0].endpoint_address) : var.mqtt_broker_endpoint
 
-  sqs_queues = var.sqs_queues != null ? {
+  sqs_queues_by_name = var.sqs_queues != null ? {
     deadletter      = data.aws_sqs_queue.deadletter[0].arn
     deadletter_fifo = data.aws_sqs_queue.deadletter_fifo[0].arn
     async_jobs      = data.aws_sqs_queue.async_jobs[0].arn
@@ -28,6 +28,26 @@ locals {
     webhooks_url        = data.aws_sqs_queue.webhooks[0].url
     iot_url             = data.aws_sqs_queue.iot[0].url
   } : null
+
+  sqs_queues = var.sqs_queue_urls != null ? {
+    deadletter      = var.sqs_queue_arns.deadletter
+    deadletter_fifo = var.sqs_queue_arns.deadletter_fifo
+    async_jobs      = var.sqs_queue_arns.async_jobs
+    events_inbox    = var.sqs_queue_arns.events_inbox
+    async_jobs_fifo = var.sqs_queue_arns.async_jobs_fifo
+    cronjobs        = var.sqs_queue_arns.cronjobs
+    webhooks        = var.sqs_queue_arns.webhooks
+    iot             = var.sqs_queue_arns.iot
+
+    deadletter_url      = var.sqs_queue_urls.deadletter
+    deadletter_fifo_url = var.sqs_queue_urls.deadletter_fifo
+    async_jobs_url      = var.sqs_queue_urls.async_jobs
+    events_inbox_url    = var.sqs_queue_urls.events_inbox
+    async_jobs_fifo_url = var.sqs_queue_urls.async_jobs_fifo
+    cronjobs_url        = var.sqs_queue_urls.cronjobs
+    webhooks_url        = var.sqs_queue_urls.webhooks
+    iot_url             = var.sqs_queue_urls.iot
+  } : local.sqs_queues_by_name
 
   # The object can carry sensitive values
   flows_enabled = nonsensitive(var.flows != null)
