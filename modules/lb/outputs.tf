@@ -14,28 +14,8 @@ output "server_lb_name" {
   value = one(aws_lb.server[*].name)
 }
 
-output "mqtt_lb_dns" {
-  value = one(aws_lb.mqtt[*].dns_name)
-}
-
-output "mqtt_lb_arn" {
-  value = one(aws_lb.mqtt[*].arn)
-}
-
-output "mqtt_lb_arn_suffix" {
-  value = one(aws_lb.mqtt[*].arn_suffix)
-}
-
-output "mqtt_lb_name" {
-  value = one(aws_lb.mqtt[*].name)
-}
-
 output "server_target_group_arn" {
   value = one(aws_lb_target_group.server[*].arn)
-}
-
-output "mqtt_target_group_arn" {
-  value = one(aws_lb_target_group.mqtt[*].arn)
 }
 
 output "vcs_gateway_target_group_arn" {

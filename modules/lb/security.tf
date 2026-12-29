@@ -1,5 +1,5 @@
 resource "aws_security_group" "load_balancer_sg" {
-  count = var.load_balancer_security_group_id == null ? 1 : 0
+  count = var.create_server_lb && var.load_balancer_security_group_id == null ? 1 : 0
 
   name        = "load_balancer_sg_${var.suffix}"
   region      = var.region
@@ -19,19 +19,6 @@ resource "aws_vpc_security_group_egress_rule" "lb_http_towards_server" {
   referenced_security_group_id = var.server_security_group_id
 }
 
-resource "aws_vpc_security_group_egress_rule" "lb_mqtt_towards_server" {
-  count = var.mqtt_broker_type == "builtin" ? 1 : 0
-
-  security_group_id = local.load_balancer_security_group_id
-  region            = var.region
-
-  description                  = "Allow all traffic to the server"
-  from_port                    = var.mqtt_port
-  to_port                      = var.mqtt_port
-  ip_protocol                  = "tcp"
-  referenced_security_group_id = var.server_security_group_id
-}
-
 resource "aws_vpc_security_group_ingress_rule" "tls" {
   count             = var.load_balancer_security_group_id == null && var.create_server_lb ? 1 : 0
   security_group_id = local.load_balancer_security_group_id
@@ -44,19 +31,6 @@ resource "aws_vpc_security_group_ingress_rule" "tls" {
   cidr_ipv4   = "0.0.0.0/0"
 }
 
-resource "aws_vpc_security_group_ingress_rule" "mqtt" {
-  count = var.mqtt_broker_type == "builtin" ? 1 : 0
-
-  security_group_id = local.load_balancer_security_group_id
-  region            = var.region
-
-  description = "Accept TLS connections on port 1984 for built in MQTT server"
-  from_port   = var.mqtt_port
-  to_port     = var.mqtt_port
-  ip_protocol = "tcp"
-  cidr_ipv4   = "0.0.0.0/0"
-}
-
 resource "aws_vpc_security_group_ingress_rule" "http_lb_to_server" {
   count             = var.load_balancer_security_group_id == null && var.create_server_lb ? 1 : 0
   security_group_id = var.server_security_group_id
@@ -65,19 +39,6 @@ resource "aws_vpc_security_group_ingress_rule" "http_lb_to_server" {
   description                  = "Allow http connections from the load balancer"
   from_port                    = var.server_port
   to_port                      = var.server_port
-  ip_protocol                  = "tcp"
-  referenced_security_group_id = local.load_balancer_security_group_id
-}
-
-resource "aws_vpc_security_group_ingress_rule" "mqtt_lb_to_server" {
-  count = var.mqtt_broker_type == "builtin" ? 1 : 0
-
-  security_group_id = var.server_security_group_id
-  region            = var.region
-
-  description                  = "Allow MQTT connections from the load balancer"
-  from_port                    = var.mqtt_port
-  to_port                      = var.mqtt_port
   ip_protocol                  = "tcp"
   referenced_security_group_id = local.load_balancer_security_group_id
 }

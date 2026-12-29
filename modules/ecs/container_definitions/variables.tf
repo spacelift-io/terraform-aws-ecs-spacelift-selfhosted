@@ -29,11 +29,6 @@ variable "server_port" {
   description = "The port the server service listens on"
 }
 
-variable "mqtt_broker_port" {
-  type        = number
-  description = "The MQTT broker port"
-}
-
 variable "server_log_configuration" {
   type        = any
   description = "Log configuration for server container"

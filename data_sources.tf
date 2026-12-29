@@ -7,12 +7,6 @@ data "aws_vpc" "vpc" {
   id     = var.vpc_id
 }
 
-data "aws_iot_endpoint" "iot" {
-  count         = var.mqtt_broker_type == "iotcore" ? 1 : 0
-  region        = var.region
-  endpoint_type = "iot:Data-ATS"
-}
-
 data "aws_sqs_queue" "deadletter" {
   count  = var.sqs_queues != null ? 1 : 0
   region = var.region

@@ -7,7 +7,7 @@ Set `byo_server_target_group_arns` to one or more target group ARNs. Once it's s
 ```hcl
 module "spacelift" {
   source  = "spacelift-io/ecs-spacelift-selfhosted/aws"
-  version = "~> 3.1"
+  version = "~> 4.0"
 
   # ... other required variables ...
 
@@ -24,6 +24,3 @@ When you bring your own load balancer, the module no longer manages the wiring b
 - A security group rule allowing your load balancer to reach the server service security group on the server port.
 
 The [`main.tf`](./main.tf) in this directory shows a complete setup: a self-managed ALB, target group, listener and the security group rules, all wired into the module through `byo_server_target_group_arns`.
-
-> [!NOTE]
-> This only affects the server load balancer. The MQTT broker load balancer (when using the `builtin` broker type) is unaffected.

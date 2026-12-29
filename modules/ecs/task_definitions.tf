@@ -32,13 +32,15 @@ locals {
         name  = "SERVER_DOMAIN"
         value = var.server_domain
       },
+      # Polling workers use HTTPS. The backend still requires an endpoint and
+      # defaults to AWS IoT Core for worker pool registration without this override.
       {
         name  = "MQTT_BROKER_TYPE"
-        value = var.mqtt_broker_type
+        value = "builtin"
       },
       {
         name  = "MQTT_BROKER_ENDPOINT"
-        value = var.mqtt_broker_endpoint
+        value = "tls://localhost:1984"
       },
       {
         name  = "ENCRYPTION_TYPE"
@@ -212,7 +214,6 @@ module "container_definitions" {
 
   # Service-specific configuration
   server_port                   = var.server_port
-  mqtt_broker_port              = var.mqtt_broker_port
   server_log_configuration      = var.server_log_configuration
   drain_log_configuration       = var.drain_log_configuration
   vcs_gateway_log_configuration = var.vcs_gateway_log_configuration

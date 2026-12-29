@@ -5,6 +5,16 @@ This module creates an ECS cluster with all the necessary resources to run Space
 This module is closely tied to the [terraform-aws-spacelift-selfhosted](https://github.com/spacelift-io/terraform-aws-spacelift-selfhosted) module, which contains the necessary surrounding infrastructure.
 
 > [!IMPORTANT]
+> ## Upgrading to v4.0.0 - MQTT endpoint removed
+>
+> Switch all workers to [HTTP long-poll](https://docs.spacelift.io/self-hosted/latest/concepts/worker-pools#enabling-http-long-poll) before upgrading. The module cannot switch workers for you.
+>
+> - Remove `mqtt_broker_type`, `mqtt_broker_endpoint`, `mqtt_lb_subnets`, `mqtt_lb_internal` and `iot_endpoint`. Keep the `iot` queue when using SQS.
+> - Remove broker DNS records and references to `mqtt_lb_dns_name`, `mqtt_lb_arn`, `mqtt_lb_arn_suffix` and `mqtt_lb_name`.
+> - Review the plan for removal of the broker load balancer, listener, target group and security group rules. With your own server load balancer, the module also removes the security group it created for the broker.
+> - If you supply custom task definitions, set `MQTT_BROKER_TYPE=builtin` and `MQTT_BROKER_ENDPOINT=tls://localhost:1984` for backends that require them. Remove the broker port mapping and any custom ingress to TCP 1984 on the server. The built-in broker listens on all interfaces even with a localhost endpoint.
+
+> [!IMPORTANT]
 > ## Upgrading to v3.0.0 - standalone scheduler removed
 >
 > The module no longer deploys the standalone `scheduler` ECS service: the cron
@@ -98,8 +108,6 @@ locals {
   spacelift_version = "v6.4.0"
   website_domain    = "spacelift.mycorp.io"
   website_endpoint  = "https://${local.website_domain}"
-  mqtt_domain       = "spacelift-mqtt.mycorp.io"
-  mqtt_endpoint     = "tls://${local.mqtt_domain}:1984"
 }
 
 module "spacelift_infra" {
@@ -113,13 +121,12 @@ module "spacelift_infra" {
 
 module "spacelift_services" {
   source  = "spacelift-io/ecs-spacelift-selfhosted/aws"
-  version = "~> 3.1"
+  version = "~> 4.0"
 
-  region               = local.region
-  unique_suffix        = module.spacelift_infra.unique_suffix
-  kms_key_arn          = module.spacelift_infra.kms_key_arn
-  server_domain        = local.website_domain
-  mqtt_broker_endpoint = local.mqtt_endpoint
+  region        = local.region
+  unique_suffix = module.spacelift_infra.unique_suffix
+  kms_key_arn   = module.spacelift_infra.kms_key_arn
+  server_domain = local.website_domain
 
   license_token = "<your-license-token-issued-by-Spacelift>"
 
@@ -158,8 +165,6 @@ module "spacelift_services" {
 
   drain_security_group_id = module.spacelift_infra.drain_security_group_id
 
-  mqtt_lb_subnets = module.spacelift_infra.public_subnet_ids
-
   deliveries_bucket_name               = module.spacelift_infra.deliveries_bucket_name
   large_queue_messages_bucket_name     = module.spacelift_infra.large_queue_messages_bucket_name
   metadata_bucket_name                 = module.spacelift_infra.metadata_bucket_name
@@ -179,15 +184,14 @@ This module creates:
 
 - Load balancers
   - An ALB for the Spacelift server (needs a valid ACM certificate). This is skipped when you bring your own load balancer, see [below](#bring-your-own-load-balancer).
-  - A network load balancer for the MQTT broker (when using the default `builtin` broker type)
-  - A security group for the load balancers
+  - A security group for the server ALB unless you supply one
 - ECS
   - An ECS cluster
   - Two services (server, drain); the cron scheduler runs inside the drain
   - IAM roles and policies for the corresponding services
   - SecretsManager secrets for sensitive environment variables, such as the license token, and for the registry credentials
 
-Once it succeeded, don't forget to create a DNS record (`CNAME`) for the server and MQTT load balancer (if using the `builtin` broker type).
+After deployment, point the server DNS record at the server load balancer.
 
 ### Bring your own load balancer
 
@@ -196,7 +200,7 @@ If you already run your own load balancer for the server (for example with custo
 ```hcl
 module "spacelift_services" {
   source  = "spacelift-io/ecs-spacelift-selfhosted/aws"
-  version = "~> 3.1"
+  version = "~> 4.0"
 
   byo_server_target_group_arns = [aws_lb_target_group.my_server.arn]
 
@@ -204,7 +208,7 @@ module "spacelift_services" {
 }
 ```
 
-Once `byo_server_target_group_arns` is set, the module no longer provisions the server ALB, its target group, listener and the associated security group rules, so you don't pay for an unused load balancer. The MQTT broker load balancer is unaffected by this setting.
+When you set `byo_server_target_group_arns`, the module skips the server ALB, its target group, listener, security group and associated rules.
 
 See [examples/with-byo-load-balancer](./examples/with-byo-load-balancer) for a complete setup that provisions a self-managed ALB, target group, listener and security group rules and wires them into the module.
 
@@ -215,7 +219,7 @@ You can pass in a log configuration for each service. See [the official document
 ```hcl
 module "spacelift_services" {
   source  = "spacelift-io/ecs-spacelift-selfhosted/aws"
-  version = "~> 3.1"
+  version = "~> 4.0"
 
   server_log_configuration = {
     logDriver : "awslogs",
@@ -250,7 +254,7 @@ module "spacelift_services" {
 ```hcl
 module "spacelift_services" {
   source  = "spacelift-io/ecs-spacelift-selfhosted/aws"
-  version = "~> 3.1"
+  version = "~> 4.0"
 
   execution_role_arn = aws_iam_role.execution_role.arn
   server_role_arn    = aws_iam_role.spacelift_server_role.arn
@@ -293,7 +297,7 @@ You will need to create a DNS record for it, then pass the following configurati
 ```hcl
 module "spacelift_services" {
   source  = "spacelift-io/ecs-spacelift-selfhosted/aws"
-  version = "~> 3.1"
+  version = "~> 4.0"
 
   vcs_gateway_domain            = "vcs-gateway.mycorp.io" # The DNS record for the VCS Gateway service, without protocol.
   vcs_gateway_security_group_id = module.spacelift_infra.vcs_gateway_security_group_id
@@ -317,7 +321,7 @@ The infra module creates the Flows bucket and its KMS key when you set `enable_f
 ```hcl
 module "spacelift_services" {
   source  = "spacelift-io/ecs-spacelift-selfhosted/aws"
-  version = "~> 3.1"
+  version = "~> 4.0"
 
   flows = {
     domain            = "flows.mycorp.io" # The DNS record for Flows, without protocol.
@@ -354,23 +358,6 @@ See a full example in the [examples/with-flows](examples/with-flows) directory.
 
 ## Additional Configuration Options
 
-### Message Broker Types
-
-This module supports two types of MQTT brokers:
-
-1. **Built-in MQTT broker (mqtt_broker_type = "builtin")**
-   - When using the built-in broker, the Spacelift server acts as the MQTT broker, but listens on a different port.
-     - A separate Network Load Balancer (NLB) is created for the MQTT broker port.
-     - The NLB doesn't require an ACM certificate. TLS is handled inside the Spacelift MQTT broker.
-   - Requires DNS configuration (`CNAME`) for the MQTT broker endpoint.
-   - Set in your configuration with: `mqtt_broker_type = "builtin"` (this is the default), and `mqtt_broker_endpoint = "tls://<endpoint address>"`.
-
-2. **AWS IoT Core (mqtt_broker_type = "iotcore")**
-   - Uses AWS IoT Core as the MQTT broker
-   - No separate load balancer is created
-   - Set in your configuration with: `mqtt_broker_type = "iotcore"`
-   - **Important**: when the `mqtt_broker_type` is set to `iotcore`, the message queue type must be SQS, hence the SQS queues must be configured (see below). This is because the AWS IoT Core broker publishes message to SQS queues.
-
 ### Message Queue Types
 
 The Spacelift server supports two types of message queues:
@@ -382,7 +369,6 @@ The Spacelift server supports two types of message queues:
 2. **AWS SQS (MESSAGE_QUEUE_TYPE = "sqs")**
    - Uses AWS SQS for message queuing
    - Requires either the `sqs_queues` variable with queue names, or the `sqs_queue_urls` and `sqs_queue_arns` variables
-   - If you set the `mqtt_broker_type` to `iotcore`, the message queue type must be SQS, hence the SQS queues must be configured.
    - With `sqs_queues`, the module looks up the ARNs and URLs by name, so the queues must already exist at plan time. Configure in your module with:
    ```hcl
    sqs_queues = {

@@ -1,5 +1,5 @@
 version: 2
-module_version: "3.0.0"
+module_version: "4.0.0"
 
 tests:
   - name: Basic example
@@ -17,7 +17,6 @@ tests:
       TF_VAR_kms_signing_key_arn: "arn:aws:kms:eu-central-1:666640173260:key/mrk-149b214956914505924283421ae467ed"
       TF_VAR_lb_certificate_arn: "arn:aws:acm:eu-central-1:666640173260:certificate/2a537e00-e2b5-4e67-b81c-0e8803f0e2f7"
       TF_VAR_website_domain: "module-test-aws-ecs.spacelift.sh"
-      TF_VAR_mqtt_broker_endpoint: "tls://module-test-aws-ecs.spacelift.sh:1984"
       TF_VAR_ecr_backend_repository_url: "666640173260.dkr.ecr.eu-central-1.amazonaws.com/spacelift-backend-e89fd"
       TF_VAR_ecr_launcher_repository_url: "666640173260.dkr.ecr.eu-central-1.amazonaws.com/spacelift-launcher-e89fd"
       TF_VAR_spacelift_version: "v0.0.1-moduletests"
@@ -38,7 +37,6 @@ tests:
       TF_VAR_kms_signing_key_arn: "arn:aws:kms:eu-central-1:666640173260:key/mrk-149b214956914505924283421ae467ed"
       TF_VAR_lb_certificate_arn: "arn:aws:acm:eu-central-1:666640173260:certificate/2a537e00-e2b5-4e67-b81c-0e8803f0e2f7"
       TF_VAR_website_domain: "module-test-aws-ecs.spacelift.sh"
-      TF_VAR_mqtt_broker_endpoint: "tls://module-test-aws-ecs.spacelift.sh:1984"
       TF_VAR_ecr_backend_repository_url: "666640173260.dkr.ecr.eu-central-1.amazonaws.com/spacelift-backend-e89fd"
       TF_VAR_ecr_launcher_repository_url: "666640173260.dkr.ecr.eu-central-1.amazonaws.com/spacelift-launcher-e89fd"
       TF_VAR_spacelift_version: "v0.0.1-moduletests"

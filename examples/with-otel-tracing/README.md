@@ -11,7 +11,7 @@ This example uses Grafana Cloud as the destination for traces and metrics, but t
 ```hcl
 module "spacelift" {
   source  = "spacelift-io/ecs-spacelift-selfhosted/aws"
-  version = "~> 3.1"
+  version = "~> 4.0"
 
   # ... other required variables ...
 

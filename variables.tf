@@ -9,18 +9,6 @@ variable "unique_suffix" {
   default     = ""
 }
 
-variable "mqtt_broker_endpoint" {
-  type        = string
-  description = "The endpoint of the MQTT broker in case the mqtt_broker_type is builtin. Make sure the protocol is tls:// and that you include a port number. Example: tls://spacelift-mqtt.mycorp.com:1984"
-
-  validation {
-    condition     = var.mqtt_broker_endpoint == null || can(regex("tls://.*:\\d+", var.mqtt_broker_endpoint))
-    error_message = "mqtt_broker_endpoint must be in the format tls://<hostname>:<port>"
-  }
-
-  default = null
-}
-
 variable "server_domain" {
   type        = string
   description = "The domain of the server service. This should be the domain name without the protocol, for example spacelift.example.com, not https://spacelift.example.com."
@@ -62,18 +50,6 @@ variable "server_lb_certificate_arn" {
 variable "server_security_group_id" {
   type        = string
   description = "The security group ID of the server. This is needed to allow ingress from the load balancer."
-}
-
-variable "mqtt_lb_internal" {
-  type        = bool
-  description = "Whether the MQTT load balancer should be internal or internet-facing. It's false (internet-facing) by default."
-  default     = false
-}
-
-variable "mqtt_lb_subnets" {
-  type        = list(string)
-  description = "The subnets to deploy the MQTT load balancer in. Mandatory if mqtt_broker_type is builtin."
-  default     = []
 }
 
 variable "ecs_subnets" {
@@ -613,23 +589,6 @@ variable "sqs_queue_arns" {
   })
   description = "A map of SQS queue ARNs, in case the user chooses to use SQS for message queues. Set together with sqs_queue_urls, instead of sqs_queues."
   default     = null
-}
-
-variable "iot_endpoint" {
-  type        = string
-  description = "The endpoint of the IoT Core service. This only needs to be specified if not using the default endpoint but a custom DNS name."
-  default     = null
-}
-
-variable "mqtt_broker_type" {
-  type        = string
-  description = "The type of MQTT broker to use. Can be 'builtin' or 'iotcore'."
-  default     = "builtin"
-
-  validation {
-    condition     = contains(["builtin", "iotcore"], var.mqtt_broker_type)
-    error_message = "mqtt_broker_type must be either 'builtin' or 'iotcore'"
-  }
 }
 
 variable "load_balancer_security_group_id" {
