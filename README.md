@@ -12,7 +12,7 @@ This module is closely tied to the [terraform-aws-spacelift-selfhosted](https://
 > - Remove `mqtt_broker_type`, `mqtt_broker_endpoint`, `mqtt_lb_subnets`, `mqtt_lb_internal` and `iot_endpoint`. Keep the `iot` queue when using SQS.
 > - Remove broker DNS records and references to `mqtt_lb_dns_name`, `mqtt_lb_arn`, `mqtt_lb_arn_suffix` and `mqtt_lb_name`.
 > - Review the plan for removal of the broker load balancer, listener, target group and security group rules. With your own server load balancer, the module also removes the security group it created for the broker.
-> - If you supply custom task definitions, set `MQTT_BROKER_TYPE=builtin` and `MQTT_BROKER_ENDPOINT=tls://localhost:1984` for backends that require them. Remove the broker port mapping and any custom ingress to TCP 1984 on the server. The built-in broker listens on all interfaces even with a localhost endpoint.
+> - The module sets `MQTT_BROKER_TYPE=builtin` and `MQTT_BROKER_ENDPOINT=tls://localhost:1984` on the server, drain, and VCS gateway. If you override any of those container definitions, include both settings in that container. Only the server starts the broker. Remove its broker port mapping and any custom ingress to TCP 1984 on the server.
 
 > [!IMPORTANT]
 > ## Upgrading to v3.0.0 - standalone scheduler removed
