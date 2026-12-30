@@ -211,11 +211,6 @@ variable "server_target_group_arn" {
   default     = null
 }
 
-variable "mqtt_server_target_group_arn" {
-  type        = string
-  description = "The ARN of the MQTT server target group."
-}
-
 variable "byo_server_target_group_arns" {
   type        = list(string)
   description = "The ARNs of the server service BYO target groups. This makes server service register into additional target group(s), which can be used with custom load balancers and thus allow more flexible routing"
@@ -226,11 +221,6 @@ variable "server_port" {
   description = "The port the server service listens on."
 }
 
-variable "mqtt_broker_port" {
-  type        = number
-  description = "The port the MQTT broker service listens on."
-}
-
 variable "server_domain" {
   type        = string
   description = "The domain of the server service. This should be the domain name without the protocol, for example spacelift.example.com, not https://spacelift.example.com."
@@ -238,11 +228,6 @@ variable "server_domain" {
     condition     = !startswith(var.server_domain, "http://") && !startswith(var.server_domain, "https://")
     error_message = "server_domain should not include a protocol ('http://' or 'https://')"
   }
-}
-
-variable "mqtt_broker_endpoint" {
-  type        = string
-  description = "The endpoint of the MQTT broker service."
 }
 
 variable "encryption_type" {
@@ -506,11 +491,6 @@ variable "enable_automatic_usage_data_reporting" {
   description = "Enable automatic usage data reporting."
 }
 
-variable "mqtt_broker_type" {
-  type        = string
-  description = "The type of MQTT broker to use (builtin or iotcore)."
-}
-
 variable "sqs_queues" {
   type = object({
     # ARNs for IAM policies
@@ -533,11 +513,6 @@ variable "sqs_queues" {
     iot_url             = string
   })
   description = "A map of SQS queue ARNs and URLs, in case the queue type is SQS."
-}
-
-variable "iot_topic" {
-  type        = string
-  description = "The IoT topic when AWS IoT is used as a message broker."
 }
 
 variable "enable_datadog_agent_sidecar" {

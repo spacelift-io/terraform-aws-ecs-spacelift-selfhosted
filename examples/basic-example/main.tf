@@ -2,11 +2,10 @@
 module "this" {
   source = "../../"
 
-  region               = var.region
-  unique_suffix        = var.unique_suffix
-  kms_key_arn          = var.kms_key_arn
-  server_domain        = var.website_domain
-  mqtt_broker_endpoint = var.mqtt_broker_endpoint
+  region        = var.region
+  unique_suffix = var.unique_suffix
+  kms_key_arn   = var.kms_key_arn
+  server_domain = var.website_domain
 
   license_token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJkaWQgeW91IHJlYWxseSB0aGluayB3ZSdsbCBhZGQgYSB2YWxpZCB0b2tlbiBoZXJlPyA6KSJ9.I60CMAP8z_ULiJgKMRrJqHgmYaiRm8PjSJh_l3AoCrU"
 
@@ -44,8 +43,6 @@ module "this" {
 
   drain_security_group_id = var.drain_security_group_id
   drain_desired_count     = 0
-
-  mqtt_lb_subnets = var.public_subnet_ids
 
   # The bucket names doesn't need to be valid since the service desired count is 0
   deliveries_bucket_name               = "deliveries"

@@ -9,7 +9,7 @@ This module supports injecting a Datadog agent sidecar container into all ECS se
 ```hcl
 module "spacelift" {
   source  = "spacelift-io/ecs-spacelift-selfhosted/aws"
-  version = "~> 3.1"
+  version = "~> 4.0"
 
   # ... other required variables ...
 

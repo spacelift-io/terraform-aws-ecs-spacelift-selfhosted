@@ -1,6 +1,6 @@
 module "spacelift" {
   source  = "spacelift-io/ecs-spacelift-selfhosted/aws"
-  version = "~> 3.1"
+  version = "~> 4.0"
 
   # ... other required variables ...
 

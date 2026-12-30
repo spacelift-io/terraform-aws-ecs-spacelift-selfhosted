@@ -56,10 +56,6 @@ variable "website_domain" {
   type = string
 }
 
-variable "mqtt_broker_endpoint" {
-  type = string
-}
-
 variable "ecr_backend_repository_url" {
   type = string
 }

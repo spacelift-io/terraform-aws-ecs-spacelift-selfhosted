@@ -2,12 +2,8 @@ locals {
   suffix = coalesce(lower(var.unique_suffix), lower(substr(random_uuid.suffix.id, 0, 5)))
 
   server_port = 1983
-  mqtt_port   = var.mqtt_broker_endpoint != null ? tonumber(split(":", var.mqtt_broker_endpoint)[2]) : 0
 
   create_server_lb = length(var.byo_server_target_group_arns) == 0
-
-  mqtt_broker_type     = var.mqtt_broker_type
-  mqtt_broker_endpoint = var.mqtt_broker_type == "iotcore" ? coalesce(var.iot_endpoint, data.aws_iot_endpoint.iot[0].endpoint_address) : var.mqtt_broker_endpoint
 
   sqs_queues_by_name = var.sqs_queues != null ? {
     deadletter      = data.aws_sqs_queue.deadletter[0].arn
@@ -56,8 +52,6 @@ locals {
   flows_security_group_id = local.flows_enabled ? coalesce(var.flows.security_group_id, var.server_security_group_id) : null
   flows_port              = 8080
   flows_gateway_port      = 6237
-
-  iot_topic = var.mqtt_broker_type == "iotcore" ? "arn:${data.aws_partition.current.partition}:iot:${var.region}:${data.aws_caller_identity.current.account_id}:topic/spacelift/readonly/*" : null
 }
 
 resource "random_uuid" "suffix" {}
@@ -87,12 +81,6 @@ module "lb" {
   vcs_gateway_lb_subnets                = var.vcs_gateway_lb_subnets
   vcs_gateway_certificate_arn           = var.vcs_gateway_certificate_arn
   vcs_gateway_service_security_group_id = var.vcs_gateway_security_group_id
-
-
-  mqtt_port        = local.mqtt_port
-  mqtt_lb_internal = var.mqtt_lb_internal
-  mqtt_lb_subnets  = var.mqtt_lb_subnets
-  mqtt_broker_type = local.mqtt_broker_type
 
   flows = !local.flows_enabled ? null : {
     domain                = var.flows.domain
@@ -133,10 +121,6 @@ module "ecs" {
   shared_secrets = var.shared_secrets
 
   server_port                  = local.server_port
-  mqtt_broker_port             = local.mqtt_port
-  mqtt_broker_type             = local.mqtt_broker_type
-  mqtt_broker_endpoint         = local.mqtt_broker_endpoint
-  mqtt_server_target_group_arn = module.lb.mqtt_target_group_arn
   byo_server_target_group_arns = var.byo_server_target_group_arns
 
   deliveries_bucket_arn                = "arn:${data.aws_partition.current.partition}:s3:::${var.deliveries_bucket_name}"
@@ -222,7 +206,6 @@ module "ecs" {
   observability_vendor                  = var.observability_vendor
   enable_automatic_usage_data_reporting = var.enable_automatic_usage_data_reporting
   sqs_queues                            = local.sqs_queues
-  iot_topic                             = local.iot_topic
 
   # Sidecar configurations
   enable_datadog_agent_sidecar = var.enable_datadog_agent_sidecar

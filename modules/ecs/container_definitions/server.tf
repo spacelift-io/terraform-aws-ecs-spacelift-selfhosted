@@ -18,18 +18,11 @@ locals {
           command   = ["spacelift", "backend", "server"]
           essential = true
           image     = var.backend_image
-          portMappings = concat(
-            [
-              {
-                containerPort = var.server_port
-              }
-            ],
-            var.mqtt_broker_port != 0 ? [
-              {
-                containerPort = var.mqtt_broker_port
-              }
-            ] : []
-          )
+          portMappings = [
+            {
+              containerPort = var.server_port
+            }
+          ]
           ulimits = [
             {
               name      = "nofile"

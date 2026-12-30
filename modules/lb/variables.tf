@@ -52,26 +52,6 @@ variable "server_lb_certificate_arn" {
   default     = null
 }
 
-variable "mqtt_lb_subnets" {
-  type        = list(string)
-  description = "The subnets to deploy the MQTT load balancer in."
-}
-
-variable "mqtt_port" {
-  type        = number
-  description = "The port the MQTT server is listening on."
-}
-
-variable "mqtt_lb_internal" {
-  type        = bool
-  description = "Whether the MQTT load balancer should be internal or internet-facing."
-}
-
-variable "mqtt_broker_type" {
-  type        = string
-  description = "The type of MQTT broker to use (builtin or iotcore)."
-}
-
 variable "vcs_gateway_service_security_group_id" {
   type        = string
   description = "The security group ID to use for the VCS gateway service."

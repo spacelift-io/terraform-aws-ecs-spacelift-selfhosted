@@ -39,5 +39,4 @@ module "iam_roles_and_policies" {
   }
 
   sqs_queues = var.sqs_queues
-  iot_topic  = var.iot_topic
 }

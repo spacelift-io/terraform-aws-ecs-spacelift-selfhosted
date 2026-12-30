@@ -56,15 +56,6 @@ resource "aws_ecs_service" "server" {
   }
 
   dynamic "load_balancer" {
-    for_each = var.mqtt_broker_type == "builtin" ? [1] : []
-    content {
-      target_group_arn = var.mqtt_server_target_group_arn
-      container_name   = "server"
-      container_port   = var.mqtt_broker_port
-    }
-  }
-
-  dynamic "load_balancer" {
     for_each = toset(var.byo_server_target_group_arns)
     content {
       target_group_arn = load_balancer.value

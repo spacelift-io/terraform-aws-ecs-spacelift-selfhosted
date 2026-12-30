@@ -16,7 +16,7 @@ This module supports injecting an AWS OpenTelemetry (OTEL) Collector sidecar con
 ```hcl
 module "spacelift" {
   source  = "spacelift-io/ecs-spacelift-selfhosted/aws"
-  version = "~> 3.1"
+  version = "~> 4.0"
 
   # ... other required variables ...
 
@@ -49,7 +49,7 @@ By default, the OTEL collector uses `/etc/ecs/ecs-default-config.yaml` which sen
 ```hcl
 module "spacelift" {
   source  = "spacelift-io/ecs-spacelift-selfhosted/aws"
-  version = "~> 3.1"
+  version = "~> 4.0"
 
   # ... other required variables ...
 
